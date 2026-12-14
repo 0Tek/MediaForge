@@ -1,0 +1,25 @@
+# Render reads this file to set the service up (New > Blueprint).
+services:
+  - type: web
+    name: mediaforge
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      # Render asks you to type this when you first create the service.
+      - key: APP_PASSWORD
+        sync: false
+      # Limits that keep a 512 MB server from running out of memory.
+      # Raise or remove them if you move to a bigger plan.
+      - key: MAX_VIDEO_PIXELS
+        value: "921600"
+      - key: MAX_UPLOAD_MB
+        value: "200"
+      - key: KEEP_MINUTES
+        value: "30"
+      - key: MAX_JOBS
+        value: "1"
+      - key: FFMPEG_THREADS
+        value: "1"
+      - key: RAYON_NUM_THREADS
+        value: "1"

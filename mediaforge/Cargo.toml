@@ -1,0 +1,17 @@
+[package]
+name = "mediaforge"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+axum = { version = "0.8.9", features = ["multipart"] }
+base64 = "0.23.1"
+rayon = "1.12.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.54.2", features = ["full"] }
+tower = "0.5.3"
+tower-http = { version = "0.7", features = ["fs"] }
+uuid = { version = "1.29.3", features = ["v4"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mediaforge</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Mediaforge</h1>
+    <p>Convert, resize, key and wreck your media. Files stay on this computer.</p>
+    <button id="open" type="button">Open file</button>
+    <input id="file" type="file" hidden>
+  </header>
+  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <main>
+    <section class="work">
+      <div id="stage" class="stage">
+        <div id="empty" class="empty">
+          <h2>Drop a video, picture or sound</h2>
+          <p>Or <button id="choose" type="button" class="link">choose a file</button> from your computer.</p>
+        </div>
+        <div id="frame" class="frame" hidden>
+          <img id="after" alt="Preview with your changes">
+          <img id="before" alt="Original">
+          <div id="divider" class="divider"><span></span></div>
+        </div>
+        <p id="message" class="message" role="status" hidden></p>
+        <p id="busy" class="busy" hidden>Updating preview</p>
+      </div>
+
+      <div class="under">
+        <p id="info" class="info">Nothing loaded.</p>
+        <div id="viewbar" class="viewbar" hidden>
+          <div class="seg" role="group" aria-label="Preview view">
+            <button type="button" data-view="split" aria-pressed="true">Compare</button>
+            <button type="button" data-view="after" aria-pressed="false">Result</button>
+            <button type="button" data-view="before" aria-pressed="false">Original</button>
+          </div>
+        </div>
+        <label id="scrubrow" class="scrub" hidden>
+          <span>Frame at</span>
+          <input id="time" type="range" min="0" max="1" step="0.01" value="0">
+          <output id="timeout">0.0s</output>
+        </label>
+      </div>
+
+      <h2 id="exports-title" class="exports-title" hidden>Exports</h2>
+      <ul id="jobs" class="jobs"></ul>
+    </section>
+
+    <form id="tools" class="tools" autocomplete="off">
+      <div class="tool always">
+        <label class="field">Save as
+          <select id="output"></select>
+        </label>
+        <label class="field" id="customrow" hidden>File extension
+          <input id="custom" type="text" maxlength="8" placeholder="for example mxf">
+        </label>
+        <p class="hint" id="formathint" hidden></p>
+      </div>
+
+      <fieldset class="tool" data-tool="resize" style="--c:#32c9c9">
+        <label class="switch"><input type="checkbox" id="on-resize"><span>Resize</span></label>
+        <div class="body">
+          <label class="field">Preset
+            <select id="r-preset">
+              <option value="">Custom</option>
+              <option value="p50">Half size</option>
+              <option value="p200">Double size</option>
+              <option value="1920x1080">1920 × 1080</option>
+              <option value="1280x720">1280 × 720</option>
+              <option value="1080x1080">Square 1080</option>
+              <option value="1080x1920">Vertical 1080 × 1920</option>
+            </select>
+          </label>
+          <div class="row">
+            <label class="field">Width<input id="r-width" type="number" min="0" max="8192" placeholder="auto"></label>
+            <label class="field">Height<input id="r-height" type="number" min="0" max="8192" placeholder="auto"></label>
+            <label class="field">Percent<input id="r-percent" type="number" min="0" max="800" placeholder="off"></label>
+          </div>
+          <label class="field">When both sides are set
+            <select id="r-mode">
+              <option value="fit">Fit inside, keep shape</option>
+              <option value="crop">Fill and crop</option>
+              <option value="pad">Fit and add bars</option>
+              <option value="stretch">Stretch</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="tool" data-tool="compress" style="--c:#d6d63c">
+        <label class="switch"><input type="checkbox" id="on-compress"><span>Compress</span></label>
+        <div class="body">
+          <label class="slider">Quality <output></output>
+            <input id="c-quality" type="range" min="1" max="100" value="55">
+          </label>
+          <label class="field">Or aim for a file size in MB
+            <input id="c-target" type="number" min="0" step="0.1" placeholder="not set">
+          </label>
+          <p class="hint">A target size overrides quality. PNG below quality 90 uses fewer colours.</p>
+        </div>
+      </fieldset>
+
+      <fieldset class="tool" data-tool="chroma" style="--c:#3fcf55">
+        <label class="switch"><input type="checkbox" id="on-chroma"><span>Chroma key</span></label>
+        <div class="body">
+          <div class="colorrow">
+            <label class="field">Colour to remove<input id="k-color" type="color" value="#00ff00"></label>
+            <button type="button" class="pick" data-pick="k-color">Pick from picture</button>
+          </div>
+          <label class="slider">Tolerance <output></output><input id="k-tolerance" type="range" min="0" max="100" value="30"></label>
+          <label class="slider">Edge softness <output></output><input id="k-softness" type="range" min="0" max="100" value="10"></label>
+          <label class="slider">Remove colour spill <output></output><input id="k-despill" type="range" min="0" max="100" value="50"></label>
+          <label class="field">Fill the removed area with
+            <select id="k-background">
+              <option value="transparent">Nothing (transparent)</option>
+              <option value="color">A colour</option>
+              <option value="image">A picture</option>
+            </select>
+          </label>
+          <label class="field" id="k-bgcolor-row" hidden>Fill colour<input id="k-bgcolor" type="color" value="#1b2a6b"></label>
+          <label class="field" id="k-bgimage-row" hidden>Background picture<input id="k-bgimage" type="file" accept="image/*"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="tool" data-tool="color" style="--c:#de5ade">
+        <label class="switch"><input type="checkbox" id="on-color"><span>Invert and recolour</span></label>
+        <div class="body">
+          <label class="field">What to do
+            <select id="v-mode">
+              <option value="invert">Invert every colour</option>
+              <option value="invert_only">Invert one colour only</option>
+              <option value="replace">Change one colour into another</option>
+              <option value="swap">Swap two colours</option>
+              <option value="duotone">Map shadows to highlights</option>
+            </select>
+          </label>
+          <div class="colorrow" id="v-from-row">
+            <label class="field"><span id="v-from-label">From colour</span><input id="v-from" type="color" value="#ff0000"></label>
+            <button type="button" class="pick" data-pick="v-from">Pick from picture</button>
+          </div>
+          <div class="colorrow" id="v-to-row">
+            <label class="field"><span id="v-to-label">To colour</span><input id="v-to" type="color" value="#0066ff"></label>
+            <button type="button" class="pick" data-pick="v-to">Pick from picture</button>
+          </div>
+          <div id="v-match">
+            <label class="slider">Tolerance <output></output><input id="v-tolerance" type="range" min="0" max="100" value="30"></label>
+            <label class="slider">Edge softness <output></output><input id="v-softness" type="range" min="0" max="100" value="15"></label>
+          </div>
+          <label class="check" id="v-shade-row"><input id="v-shade" type="checkbox" checked> Keep light and shadow</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="tool" data-tool="corrupt" style="--c:#ef5b50">
+        <label class="switch"><input type="checkbox" id="on-corrupt"><span>Corrupt</span></label>
+        <div class="body">
+          <label class="check"><input id="x-datamosh" type="checkbox" checked> Datamosh: motion melts and smears <small>video</small></label>
+          <label class="check"><input id="x-bitstream" type="checkbox"> Broken data: blocky decode errors</label>
+          <label class="check"><input id="x-signal" type="checkbox"> Signal glitch: tearing and colour split</label>
+          <label class="check"><input id="x-pixelsort" type="checkbox"> Pixel sort: streaks</label>
+          <label class="check"><input id="x-audio" type="checkbox"> Audio glitch: stutter and crunch</label>
+          <label class="slider">Strength <output></output><input id="x-intensity" type="range" min="1" max="100" value="45"></label>
+          <div class="colorrow">
+            <label class="field">Seed<input id="x-seed" type="number" min="0" value="1"></label>
+            <button type="button" id="reroll">New seed</button>
+          </div>
+          <p class="hint" id="x-hint">The exported file is re-encoded, so it plays normally in any player.</p>
+        </div>
+      </fieldset>
+
+      <fieldset class="tool" data-tool="time" style="--c:#6d86ff">
+        <label class="switch"><input type="checkbox" id="on-time"><span>Trim, frame rate and sound</span></label>
+        <div class="body">
+          <div class="row">
+            <label class="field">Start (s)<input id="t-start" type="number" min="0" step="0.1" placeholder="0"></label>
+            <label class="field">End (s)<input id="t-end" type="number" min="0" step="0.1" placeholder="end"></label>
+            <label class="field">Frames/s<input id="t-fps" type="number" min="1" max="120" placeholder="same"></label>
+          </div>
+          <label class="check"><input id="t-mute" type="checkbox"> Remove audio</label>
+        </div>
+      </fieldset>
+
+      <div class="go">
+        <button id="export" type="submit" disabled>Export</button>
+      </div>
+    </form>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
